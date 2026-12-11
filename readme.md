@@ -1,54 +1,44 @@
 # Snake Game
 
-A simple Snake Game built using HTML, CSS and JavaScript.
+A lightweight, dark-themed Snake game built with vanilla HTML5, CSS3, and JavaScript.
 
-## About the Project
+## Preview
 
-This project is a browser-based Snake Game where the player controls a snake, collects food and increases their score. The game ends when the snake hits the wall or collides with itself.
-
-## Technologies Used
-
-- HTML5
-- CSS3
-- JavaScript
+| Gameplay | Start Screen |
+| :---: | :---: |
+| ![Gameplay](./assets/gameplay.png) | ![Start Screen](./assets/start-screen.png) |
 
 ## Features
 
-- Start Game functionality
-- Snake movement using keyboard arrow keys
-- Food collection system
-- Score tracking
-- High score saved using Local Storage
-- Game Over screen
-- Restart Game functionality
-- Game timer
-
-## Project Structure
-
-```text
-Snake-Game/
-│
-├── index.html
-├── style.css
-├── script.js
-└── README.md
-```
-
-## How to Run
-
-1. Download or clone this repository.
-2. Open the project folder.
-3. Open `index.html` in your web browser.
-4. Click Start Game.
-5. Use the arrow keys to control the snake.
+- **Dynamic Grid:** Calculates rows and columns from the board container dimensions at runtime.
+- **Persistent High Score:** Saves and restores your best score across sessions via `localStorage`.
+- **Collision-Safe Food Spawning:** Prevents food from spawning on cells occupied by the snake.
+- **Session Timer & Scoring:** Tracks elapsed time (`MM-SS`) and increments score by `10` per food collected.
+- **Clean Reset Lifecycle:** Tears down movement and timer intervals cleanly on game over and restart.
 
 ## Controls
 
-- ↑ Up
-- ↓ Down
-- ← Left
-- → Right
+| Key | Direction |
+| :--- | :--- |
+| `ArrowUp` | Up |
+| `ArrowDown` | Down |
+| `ArrowLeft` | Left |
+| `ArrowRight` | Right |
+
+## Tech Stack
+
+- **HTML5** — semantic layout and modal structure
+- **CSS3** — CSS Grid board, custom properties, and backdrop-filter overlays
+- **JavaScript (ES6+)** — game loop, collision detection, and `localStorage` persistence
+
+## Run Locally
+
+Open `index.html` directly in any modern browser, or serve the directory locally:
+
+```bash
+npx serve .
+```
 
 ## Author
 
-Created as a frontend development project.
+Mahesh Gundre
