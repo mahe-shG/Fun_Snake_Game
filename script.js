@@ -167,14 +167,20 @@ function restartGame() {
   startTimer();
 }
 
-addEventListener("keydown", (event) => {
-  if (event.key == "ArrowUp" && direction !== "down") {
-    direction = "up";
-  } else if (event.key == "ArrowRight" && direction !== "left") {
-    direction = "right";
-  } else if (event.key == "ArrowDown" && direction !== "up") {
-    direction = "down";
-  } else if (event.key == "ArrowLeft" && direction !== "right") {
-    direction = "left";
-  }
-});
+ addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+
+      if (["arrowup", "arrowright", "arrowdown", "arrowleft"].includes(key)) {
+        event.preventDefault();
+      }
+
+      if ((key === "arrowup" || key === "w") && direction !== "down") {
+        direction = "up";
+      } else if ((key === "arrowright" || key === "d") && direction !== "left") {
+        direction = "right";
+      } else if ((key === "arrowdown" || key === "s") && direction !== "up") {
+        direction = "down";
+      } else if ((key === "arrowleft" || key === "a") && direction !== "right") {
+        direction = "left";
+      }
+    });
