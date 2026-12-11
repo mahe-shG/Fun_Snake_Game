@@ -10,19 +10,51 @@ const timeElement = document.querySelector("#time");
 const blockHeight = 50;
 const blockWidth = 50;
 
-let highScore = localStorage.getItem("highScore") || 0;
+let highScore = Number(localStorage.getItem("highScore")) || 0;
 let score = 0;
 let time = `00-00`;
+
+highScoreElement.innerText = highScore;
 
 const cols = Math.floor(board.clientWidth / blockWidth);
 const rows = Math.floor(board.clientHeight / blockHeight);
 let IntervalId = null;
 let TimerIntervalId = null;
 
-let food = {
-  x: Math.floor(Math.random() * rows),
-  y: Math.floor(Math.random() * cols),
-};
+function spawnFood() {
+  if (rows <= 0 || cols <= 0 || snake.length >= rows * cols) {
+    return { x: 0, y: 0 };
+  }
+  let nextFood;
+  do {
+    nextFood = {
+      x: Math.floor(Math.random() * rows),
+      y: Math.floor(Math.random() * cols),
+    };
+  } while (
+    snake.some((segment) => segment.x === nextFood.x && segment.y === nextFood.y)
+  );
+  return nextFood;
+}
+
+function startTimer() {
+  clearInterval(TimerIntervalId);
+  TimerIntervalId = setInterval(() => {
+    let [min, sec] = time.split("-").map(Number);
+
+    if (sec == 59) {
+      min += 1;
+      sec = 0;
+    } else {
+      sec += 1;
+    }
+    const formattedMin = String(min).padStart(2, "0");
+    const formattedSec = String(sec).padStart(2, "0");
+    time = `${formattedMin}-${formattedSec}`;
+
+    timeElement.innerText = time;
+  }, 1000);
+}
 
 const blocks = {};
 
@@ -32,6 +64,8 @@ let snake = [
     y: 3,
   },
 ];
+
+let food = spawnFood();
 
 let direction = "down";
 
@@ -65,6 +99,7 @@ function render() {
 
   if (head.x < 0 || head.x >= rows || head.y < 0 || head.y >= cols || hitSelf) {
     clearInterval(IntervalId);
+    clearInterval(TimerIntervalId);
 
     modal.style.display = "flex";
     StartGameModal.style.display = "none";
@@ -74,10 +109,7 @@ function render() {
   }
   if (head.x == food.x && head.y == food.y) {
     blocks[`${food.x}-${food.y}`].classList.remove("food");
-    food = {
-      x: Math.floor(Math.random() * rows),
-      y: Math.floor(Math.random() * cols),
-    };
+    food = spawnFood();
     blocks[`${food.x}-${food.y}`].classList.add("food");
 
     snake.unshift(head);
@@ -108,25 +140,14 @@ startButton.addEventListener("click", () => {
   IntervalId = setInterval(() => {
     render();
   }, 300);
-  TimerIntervalId = setInterval(() => {
-    let [min, sec] = time.split("-").map(Number);
-
-    if (sec == 59) {
-      min += 1;
-      sec = 0;
-    } else {
-      sec += 1;
-    }
-    time = `${min}-${sec}`;
-
-    timeElement.innerText = time;
-  }, 1000);
+  startTimer();
 });
 
 restartButton.addEventListener("click", restartGame);
 
 function restartGame() {
   clearInterval(IntervalId);
+  clearInterval(TimerIntervalId);
   Object.values(blocks).forEach((block) => {
     block.classList.remove("fill", "food");
   });
@@ -139,13 +160,11 @@ function restartGame() {
 
   modal.style.display = "none";
   snake = [{ x: 1, y: 3 }];
-  food = {
-    x: Math.floor(Math.random() * rows),
-    y: Math.floor(Math.random() * cols),
-  };
+  food = spawnFood();
   IntervalId = setInterval(() => {
     render();
   }, 300);
+  startTimer();
 }
 
 addEventListener("keydown", (event) => {
