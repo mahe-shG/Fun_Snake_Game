@@ -1,49 +1,267 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="biolume">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snake Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Serpent Studio — Smooth Tactile Snake</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main>
-      <section>
-        <div class="infos">
-          <div class="info">
-            <h3>
-              High Score:
-              <span id="high_score">0</span>
-            </h3>
-          </div>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb orb-primary"></div>
+      <div class="ambient-orb orb-accent"></div>
+      <div class="ambient-grid"></div>
+    </div>
 
-          <div class="info">
-            <h3>
-              Score:
-              <span id="score">0</span>
-            </h3>
+    <main class="studio-shell">
+      <header class="hud-bar">
+        <div class="brand-cluster">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-node"></span>
+            <span class="brand-node"></span>
+            <span class="brand-node head"></span>
           </div>
-
-          <div class="info">
-            <h3>
-              Time:
-              <span id="time">0</span>
-            </h3>
+          <div class="brand-copy">
+            <span class="brand-title">SERPENT</span>
+            <span class="brand-status" id="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="status-text">READY</span>
+            </span>
           </div>
         </div>
-        <div class="board"></div>
+
+        <div class="telemetry-strip" role="region" aria-label="Game statistics">
+          <div class="metric-card metric-score">
+            <div class="metric-header">
+              <span class="metric-label">SCORE</span>
+              <span class="combo-pill" id="combo-badge" aria-live="polite" hidden>×1</span>
+            </div>
+            <span class="metric-value" id="score" aria-live="polite">0</span>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">BEST</span>
+            </div>
+            <span class="metric-value" id="high_score">0</span>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">TIME</span>
+            </div>
+            <span class="metric-value" id="time">00:00</span>
+          </div>
+        </div>
+
+        <div class="controls-cluster">
+          <div class="theme-switcher" role="group" aria-label="Color theme">
+            <button
+              type="button"
+              class="theme-dot is-active"
+              data-theme-choice="biolume"
+              aria-label="Biolume theme"
+              aria-pressed="true"
+              title="Biolume"
+            ></button>
+            <button
+              type="button"
+              class="theme-dot"
+              data-theme-choice="solaris"
+              aria-label="Solaris theme"
+              aria-pressed="false"
+              title="Solaris"
+            ></button>
+            <button
+              type="button"
+              class="theme-dot"
+              data-theme-choice="ultraviolet"
+              aria-label="Ultraviolet theme"
+              aria-pressed="false"
+              title="Ultraviolet"
+            ></button>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-sound"
+            aria-label="Mute sound effects"
+            aria-pressed="false"
+            title="Toggle Sound (M)"
+          >
+            <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-pause"
+            aria-label="Pause game"
+            aria-pressed="false"
+            title="Pause / Resume (Space)"
+            disabled
+          >
+            <svg class="icon-svg icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg class="icon-svg icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="arena-section" aria-label="Snake Game Board">
+        <div class="board-frame" id="board-frame">
+          <div class="board-bezel-corner tl" aria-hidden="true"></div>
+          <div class="board-bezel-corner tr" aria-hidden="true"></div>
+          <div class="board-bezel-corner bl" aria-hidden="true"></div>
+          <div class="board-bezel-corner br" aria-hidden="true"></div>
+
+          <canvas id="game-canvas" aria-label="Snake playfield"></canvas>
+
+          <div class="modal-layer is-visible" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <!-- Start Screen -->
+            <div class="overlay-card start-game" id="start-panel">
+              <div class="overlay-badge">FLUID 60FPS ENGINE</div>
+              <h1 class="overlay-title" id="modal-title">Serpent Studio</h1>
+              <p class="overlay-subtitle">
+                Precision ribbon physics, rapid-turn buffering, and reactive synth audio.
+              </p>
+
+              <div class="config-grid">
+                <div class="config-group">
+                  <span class="config-label">PACE</span>
+                  <div class="segmented-control" role="group" aria-label="Game speed">
+                    <button type="button" class="seg-btn" data-speed="chill" aria-pressed="false">Chill</button>
+                    <button type="button" class="seg-btn is-selected" data-speed="arcade" aria-pressed="true">Arcade</button>
+                    <button type="button" class="seg-btn" data-speed="hyper" aria-pressed="false">Hyper</button>
+                  </div>
+                </div>
+
+                <div class="config-group">
+                  <span class="config-label">BOUNDARY</span>
+                  <div class="segmented-control" role="group" aria-label="Wall behavior">
+                    <button type="button" class="seg-btn is-selected" data-walls="solid" aria-pressed="true">Solid</button>
+                    <button type="button" class="seg-btn" data-walls="portal" aria-pressed="false">Portal</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn-primary btn-start">
+                <span>Launch Session</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <span class="modal-hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to start</span>
+            </div>
+
+            <!-- Pause Screen -->
+            <div class="overlay-card pause-panel" id="pause-panel" hidden>
+              <div class="overlay-badge">SESSION PAUSED</div>
+              <h2 class="overlay-title">Take a Breather</h2>
+              <p class="overlay-subtitle">Your run state and streak are preserved.</p>
+              <div class="overlay-actions">
+                <button type="button" class="btn-primary" id="btn-resume">
+                  <span>Resume</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                </button>
+                <button type="button" class="btn-ghost" id="btn-pause-restart">Restart</button>
+              </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div class="overlay-card game-over" id="gameover-panel" hidden>
+              <div class="overlay-badge badge-danger" id="gameover-badge">SIGNAL LOST</div>
+              <div class="record-banner" id="new-record-badge" hidden>NEW HIGH SCORE</div>
+              <h2 class="overlay-title">Session Complete</h2>
+
+              <div class="summary-grid">
+                <div class="summary-stat">
+                  <span class="summary-label">SCORE</span>
+                  <span class="summary-val" id="final-score">0</span>
+                </div>
+                <div class="summary-stat">
+                  <span class="summary-label">BEST</span>
+                  <span class="summary-val" id="final-best">0</span>
+                </div>
+                <div class="summary-stat">
+                  <span class="summary-label">LENGTH</span>
+                  <span class="summary-val" id="final-length">1</span>
+                </div>
+                <div class="summary-stat">
+                  <span class="summary-label">TIME</span>
+                  <span class="summary-val" id="final-time">00:00</span>
+                </div>
+              </div>
+
+              <div class="overlay-actions">
+                <button type="button" class="btn-primary btn-restart">
+                  <span>Play Again</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                </button>
+                <button type="button" class="btn-ghost" id="btn-configure">Settings</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
-      <div class="modal">
-        <div class="start-game">
-          <h3>Welcome to Snake Game</h3>
-          <button class="btn btn-start">Start Game</button>
+
+      <footer class="console-footer">
+        <div class="keycap-hints">
+          <span class="hint-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Steer</span>
+          <span class="hint-item"><kbd>Space</kbd> Pause</span>
+          <span class="hint-item"><kbd>M</kbd> Sound</span>
         </div>
-        <div class="game-over">
-          <h3>Game over</h3>
-          <button class="btn btn-restart">Restart Game</button>
+
+        <div class="live-readout">
+          <span>LENGTH <strong id="snake-length">3</strong></span>
+          <span class="divider-dot" aria-hidden="true"></span>
+          <span>MODE <strong id="mode-readout">ARCADE · SOLID</strong></span>
         </div>
-      </div>
+
+        <!-- Touch D-Pad for touch / mobile devices -->
+        <div class="touch-dpad" aria-label="Touch direction controls">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          </button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </footer>
     </main>
+
     <script src="script.js"></script>
   </body>
 </html>
